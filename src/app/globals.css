@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* DineFlow identity: warm charcoal, brass and cream, serif display type. */
+:root {
+  --bg: #fff7ef;
+  --surface: #fffdf9;
+  --ink: #2d2018;
+  --muted: #6b5a4e;
+  --line: #ecd9c6;
+  --brass: #b5422b;
+  --brass-ink: #ffffff;
+  --charcoal: #3b2418;
+  --danger: #a3261c;
+  --ok: #2f6b3a;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brass: var(--brass);
+  --color-charcoal: var(--charcoal);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+}
+
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+
+:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-height: 44px; padding: .6rem 1.2rem; border-radius: .25rem; font-weight: 600;
+  background: var(--brass); color: var(--brass-ink); border: 2px solid var(--brass);
+  cursor: pointer; text-decoration: none;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn:disabled { opacity: .55; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-danger { background: var(--danger); border-color: var(--danger); }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: .5rem; padding: 1.25rem; }
+.field { display: block; width: 100%; min-height: 44px; padding: .55rem .75rem; border: 1.5px solid var(--line); border-radius: .25rem; background: #fff; color: var(--ink); }
+.label { display: block; font-weight: 600; margin-bottom: .3rem; }
+.chip { min-height: 44px; min-width: 76px; padding: .4rem .8rem; border: 1.5px solid var(--line); border-radius: .25rem; background: #fff; cursor: pointer; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] { background: var(--charcoal); color: #fff; border-color: var(--charcoal); }
+.err { color: var(--danger); font-size: .9rem; margin-top: .25rem; }
+
+@media print { .no-print { display: none !important; } }

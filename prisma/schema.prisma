@@ -1,0 +1,181 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  OWNER
+  STAFF
+}
+
+// RECEIVED -> ACCEPTED -> PREPARING -> READY -> (DISPATCHED for delivery | PICKED_UP for pickup) -> COMPLETED. CANCELLED before PREPARING.
+enum OrderStatus {
+  RECEIVED
+  ACCEPTED
+  PREPARING
+  READY
+  DISPATCHED
+  PICKED_UP
+  COMPLETED
+  CANCELLED
+}
+
+enum Fulfillment {
+  DELIVERY
+  PICKUP
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         Role     @default(STAFF)
+  createdAt    DateTime @default(now())
+}
+
+model Category {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  nameEn    String
+  nameNl    String
+  nameFr    String
+  sortOrder Int        @default(0)
+  items     MenuItem[]
+}
+
+model MenuItem {
+  id         String          @id @default(cuid())
+  slug       String          @unique
+  categoryId String
+  category   Category        @relation(fields: [categoryId], references: [id])
+  nameEn     String
+  nameNl     String
+  nameFr     String
+  descEn     String
+  descNl     String
+  descFr     String
+  priceCents Int
+  // EU major allergens declared for the demo dish (editable by the owner; demo content, not an assurance).
+  allergens  String[]
+  dietary    String[] // e.g. "vegetarian", "vegan"
+  hue        Int             @default(30)
+  available  Boolean         @default(true)
+  groups     ModifierGroup[]
+  lines      OrderItem[]
+}
+
+// Modifier group, e.g. "Choose a size" (min 1, max 1) or "Extras" (min 0, max 3).
+model ModifierGroup {
+  id        String           @id @default(cuid())
+  itemId    String
+  item      MenuItem         @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  nameEn    String
+  nameNl    String
+  nameFr    String
+  minSelect Int              @default(0)
+  maxSelect Int              @default(1)
+  sortOrder Int              @default(0)
+  options   ModifierOption[]
+}
+
+model ModifierOption {
+  id              String               @id @default(cuid())
+  groupId         String
+  group           ModifierGroup        @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  nameEn          String
+  nameNl          String
+  nameFr          String
+  priceDeltaCents Int                  @default(0)
+  available       Boolean              @default(true)
+  sortOrder       Int                  @default(0)
+  chosen          OrderItemModifier[]
+}
+
+// A delivery zone matches postcodes by prefix. fee is charged unless the subtotal reaches freeOverCents.
+model DeliveryZone {
+  id            String  @id @default(cuid())
+  name          String
+  postcodes     String // comma separated prefixes
+  feeCents      Int
+  freeOverCents Int?
+  minOrderCents Int     @default(0)
+  active        Boolean @default(true)
+  orders        Order[]
+}
+
+// Single-row settings (id = 1). hours: "weekday:open-close" entries, e.g. "1:11:00-21:00,2:11:00-21:00" (weekday 0 = Sunday). Missing weekday = closed.
+model Setting {
+  id           Int    @id
+  hours        String @default("2:11:00-21:00,3:11:00-21:00,4:11:00-21:00,5:11:00-22:00,6:11:00-22:00,0:12:00-20:00")
+  cutoffMin    Int    @default(30) // stop accepting orders this many minutes before closing
+  prepMin      Int    @default(20) // minimum minutes between order and requested time
+  deliveryMin  Int    @default(20) // extra minutes for delivery
+  maxPerSlot   Int    @default(4) // orders accepted per 15-minute slot
+}
+
+model Order {
+  id             String       @id @default(cuid())
+  orderNo        Int          @unique @default(autoincrement())
+  token          String       @unique
+  status         OrderStatus  @default(RECEIVED)
+  fulfillment    Fulfillment
+  customerName   String
+  customerEmail  String
+  customerPhone  String?
+  addressLine    String?
+  postcode       String?
+  city           String?
+  zoneId         String?
+  zone           DeliveryZone? @relation(fields: [zoneId], references: [id])
+  requestedAt    DateTime // date + time (15-minute slot) the customer wants it
+  notes          String?
+  subtotalCents  Int
+  deliveryCents  Int
+  totalCents     Int
+  paymentNote    String       @default("Simulated payment (demo)")
+  locale         String       @default("en")
+  createdAt      DateTime     @default(now())
+  acceptedAt     DateTime?
+  readyAt        DateTime?
+  completedAt    DateTime?
+  items          OrderItem[]
+
+  @@index([requestedAt, status])
+}
+
+model OrderItem {
+  id             String              @id @default(cuid())
+  orderId        String
+  order          Order               @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  itemId         String
+  item           MenuItem            @relation(fields: [itemId], references: [id])
+  name           String // snapshot (English)
+  unitPriceCents Int // base + chosen modifier deltas
+  quantity       Int
+  modifiers      OrderItemModifier[]
+}
+
+model OrderItemModifier {
+  id          String         @id @default(cuid())
+  orderItemId String
+  orderItem   OrderItem      @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  optionId    String
+  option      ModifierOption @relation(fields: [optionId], references: [id])
+  name        String // snapshot (English)
+  deltaCents  Int
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  actor     String
+  action    String
+  entity    String
+  entityId  String?
+  detail    String?
+  createdAt DateTime @default(now())
+}
