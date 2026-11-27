@@ -7,14 +7,14 @@ import { CartLink } from "./CartLink";
 export function Header({ lang, dict }: { lang: Lang; dict: Dictionary }) {
   const links = [
     { href: `/${lang}`, label: dict.nav.home },
-    { href: `/${lang}/shop`, label: dict.nav.shop },
+    { href: `/${lang}/menu`, label: dict.nav.menu },
     { href: `/${lang}/manage`, label: dict.nav.track },
   ];
   return (
     <header className="border-b border-line bg-surface">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
         <Link href={`/${lang}`} className="font-display text-2xl font-bold tracking-tight">
-          Bloom<span className="text-brass">Shop</span>
+          Dine<span className="text-brass">Flow</span>
         </Link>
         <nav aria-label="Main" className="flex flex-wrap items-center gap-x-5 gap-y-1">
           {links.map((l) => (

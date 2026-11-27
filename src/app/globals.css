@@ -2,14 +2,14 @@
 
 /* DineFlow identity: warm charcoal, brass and cream, serif display type. */
 :root {
-  --bg: #fff7ef;
-  --surface: #fffdf9;
-  --ink: #2d2018;
-  --muted: #6b5a4e;
-  --line: #ecd9c6;
-  --brass: #b5422b;
+  --bg: #fbf6ee;
+  --surface: #fffefb;
+  --ink: #1f1a17;
+  --muted: #62564d;
+  --line: #e6d8c4;
+  --brass: #a8321f;
   --brass-ink: #ffffff;
-  --charcoal: #3b2418;
+  --charcoal: #23201d;
   --danger: #a3261c;
   --ok: #2f6b3a;
 }

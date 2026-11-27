@@ -1,13 +1,12 @@
-# DineFlow – flower shop ordering and delivery demo
+# DineFlow – restaurant online ordering demo
 
-A demo flower shop with a cart, checkout, delivery zones, stock control and a staff order queue. **Fictional business, demo data only.**
+A demo restaurant website with a customisable menu, pickup or delivery ordering and a live kitchen/staff queue. **Fictional business, demo data only.**
 Languages: English (default), Dutch, French (`/en`, `/nl`, `/fr`).
 
 ## What it does
-- **Customer:** browse bouquets, plants and seasonal flowers (stock and season shown), pick a size, add to cart (kept in the browser), then check out: delivery to a postcode zone or pickup, recipient details, a date and time window, a gift message and notes. Payment is **simulated**. A private link shows live order status and allows cancelling until preparation starts.
-- **Server-side rules:** every cart line is priced from the database; delivery zone and fee come from the postcode (fee waived above a threshold in the city zone, never for pickup); the date must respect lead time, closed weekdays and valid windows; each date + window has a maximum number of orders; seasonal products cannot be ordered out of season.
-- **Stock safety:** stock is decremented atomically (`UPDATE ... WHERE stock >= qty`) inside a transaction, so simultaneous orders can never oversell, a failed line rolls the whole order back, a database `CHECK` keeps stock non-negative, and cancelling restores stock.
-- **Staff admin (`/en/admin`):** dashboard (orders today, open orders, sales from demo data, best sellers, low-stock alerts, upcoming delivery/pickup workload), orders with search/filter and the workflow **placed -> accepted -> preparing -> ready -> out for delivery -> delivered** (pickup skips "out for delivery"; cancel only before preparing), a **print-friendly preparation sheet** per date, and for owners: products/variants (price, stock, low-stock level, active), delivery zones and the activity log.
+- **Customer:** browse the menu with allergen and dietary labels (demo content, not an assurance), customise a dish with modifier groups (required single choice, optional extras with a maximum, sold-out options disabled), add to an order (kept in the browser), then check out for pickup or delivery. Pick a date and one of the **15-minute time slots that are really available**: slots follow opening hours, stop at the cut-off before closing, respect minimum preparation time (plus extra for delivery) and the per-slot order limit. Payment is **simulated**. The private tracking link updates itself every few seconds (polling) and allows cancelling until preparation starts.
+- **Server-side rules:** every line is priced from the database (base price + chosen modifier prices); modifier minimum/maximum and availability are enforced; delivery zone, fee, free-delivery threshold and zone minimum order come from the postcode; opening hours, cut-off, lead time, 7-day horizon and slot capacity are checked again when the order is placed (an advisory lock per day keeps simultaneous orders within the slot limit).
+- **Staff admin (`/en/admin`):** live dashboard (incoming orders with one-click next step, sales estimate from demo data, average preparation time measured from real accepted/ready timestamps, popular dishes, recent history), orders list (active/history, search, workflow **received -> accepted -> preparing -> ready -> out for delivery / picked up -> completed**, cancel only before preparing), and for owners: menu management (price, availability, allergens, option availability), opening hours and rules, delivery zones, activity log.
 
 ## Stack
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · PostgreSQL + Prisma 7 · Auth.js (credentials) · Zod · Vitest · Playwright
@@ -27,7 +26,7 @@ Demo logins (fake accounts, password `demo1234`): `owner@dineflow.demo` (owner),
 
 ## Tests
 ```bash
-npm test                    # unit + integration tests (integration tests use the database in .env; stock is restored afterwards)
+npm test                    # unit + integration tests (integration tests use the database in .env; settings are restored afterwards)
 npm run build && npx playwright test   # end-to-end workflow (BASE_URL=... to test a deployment)
 node scripts/check-i18n.mjs # EN/NL/FR dictionaries have identical keys
 ```
@@ -36,9 +35,10 @@ node scripts/check-i18n.mjs # EN/NL/FR dictionaries have identical keys
 Vercel (Hobby) + Neon (free Postgres). Set `DATABASE_URL` (pooled), `DIRECT_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_SITE_URL` in the Vercel project settings, then deploy.
 
 ## SEO and privacy notes
-Unique titles/descriptions, canonical + hreflang, Open Graph, `sitemap.xml`, `robots.txt`, Schema.org JSON-LD (`Florist`, `Product` with `Offer` availability); no invented address, rating or phone. Cart, checkout, order-token, lookup, login and admin pages are `noindex`; admin/login/order paths are disallowed in robots and none are in the sitemap. Technical SEO does not guarantee rankings.
-Collected data: buyer name/email/optional phone, recipient name/optional phone, delivery address, gift message. No card data is ever collected. The privacy page is a placeholder to replace before real use.
+Unique titles/descriptions, canonical + hreflang, Open Graph, `sitemap.xml`, `robots.txt`, Schema.org JSON-LD (`Restaurant` with opening hours generated from the real settings, `Menu`/`MenuSection`/`MenuItem` with offers and diet); no invented address, rating or phone. Cart, checkout, tracking, lookup, login and admin pages are `noindex`, disallowed in robots and not in the sitemap. Technical SEO does not guarantee rankings.
+Collected data: name, email, optional phone, delivery address (delivery only), notes. No card data. The privacy page is a placeholder to replace before real use.
+**Allergen data in the seed is sample content.** A real restaurant must verify allergens for every dish; the menu is editable by the owner.
 
 ## Simulated / simplified
-- No emails, no payments. Product images are drawn illustrations.
-- Times are shop-local dates; no timezone/DST handling. Product catalogue editing is limited to price, stock, low-stock level and active flag (no create/delete UI).
+- No emails, no payments. Dish images are drawn illustrations. Tracking and the kitchen queue use polling every 8 seconds (no WebSockets).
+- Shop times are interpreted as UTC wall-clock (no timezone/DST handling).

@@ -28,7 +28,7 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">
           Skip to content
         </a>
-        <div className="bg-charcoal text-[#fff7ef] text-center text-sm px-4 py-2" role="note">
+        <div className="bg-charcoal text-[#fbf6ee] text-center text-sm px-4 py-2" role="note">
           {dict.demoBanner}
         </div>
         <Header lang={lang} dict={dict} />
