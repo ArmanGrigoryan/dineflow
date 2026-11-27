@@ -4,7 +4,7 @@
 
 ## Links
 - Repo: https://github.com/ArmanGrigoryan/dineflow (branch `main`)
-- Live demo: PENDING
+- Live demo: https://dineflow-chi-eight.vercel.app (Vercel Hobby + Neon free Postgres, eu-central-1)
 - Demo logins (fake): `owner@dineflow.demo` (owner), `staff@dineflow.demo` (staff), password `demo1234`
 
 ## Architecture
@@ -13,6 +13,7 @@ Same foundation as 01-05, new domain: Category/MenuItem (allergens, dietary tags
 ## Verified (actually run)
 - `npx vitest run`: 23 passed (hours parsing, slot lists, cut-off/too-soon/closed/outside hours/bad slot/too far, modifier min/max/unavailable/foreign/duplicate options, zones and fees, workflow, server pricing 2070 x 2, client price ignored, unavailable dish, zone minimum order, free delivery, slot capacity incl. cancel frees slot, 4 simultaneous orders for 2 spots -> exactly 2 succeed, workflow with measured timestamps, no cancel once preparing, delivery vs pickup branches).
 - Playwright e2e locally: 4 passed (customise burger with a disabled sold-out option, modifier total EUR 20.70, cart, closed Monday has no slots, order for a free slot, tracking page updates itself to "Accepted" within the polling interval after staff accepts, no step skipping, cancel; staff blocked from owner pages; allergens and cut-off text shown; EN/NL/FR homepages).
+- Playwright e2e against the production URL: 4 passed.
 - `npm run build`, `npx tsc --noEmit`, `npx eslint src prisma` clean; `node scripts/check-i18n.mjs` ok.
 
 ## Known limitations
