@@ -23,9 +23,9 @@ export default async function ZonesAdmin({ params }: PageProps<"/[lang]/admin/zo
               <input type="hidden" name="id" value={z.id} />
               <div><p className="label">{t.name}</p><p className="py-2 font-semibold">{z.name}</p></div>
               <div><label className="label" htmlFor={`pc-${z.id}`}>{t.postcodes}</label><input id={`pc-${z.id}`} name="postcodes" defaultValue={z.postcodes} className="field" /></div>
-              <div><label className="label" htmlFor={`fee-${z.id}`}>{t.fee}</label><input id={`fee-${z.id}`} name="fee" type="number" min={0} step="0.05" defaultValue={(z.feeCents / 100).toFixed(2)} className="field" /></div>
-              <div><label className="label" htmlFor={`mo-${z.id}`}>{t.minOrder}</label><input id={`mo-${z.id}`} name="minOrder" type="number" min={0} step="0.5" defaultValue={(z.minOrderCents / 100).toFixed(2)} className="field" /></div>
-              <div><label className="label" htmlFor={`fo-${z.id}`}>{t.freeOver}</label><input id={`fo-${z.id}`} name="freeOver" type="number" min={0} step="0.5" defaultValue={z.freeOverCents == null ? "" : (z.freeOverCents / 100).toFixed(2)} className="field" /></div>
+              <div><label className="label" htmlFor={`fee-${z.id}`}>{t.fee}</label><input id={`fee-${z.id}`} name="fee" type="number" min={0} step="0.01" defaultValue={(z.feeCents / 100).toFixed(2)} className="field" /></div>
+              <div><label className="label" htmlFor={`mo-${z.id}`}>{t.minOrder}</label><input id={`mo-${z.id}`} name="minOrder" type="number" min={0} step="0.01" defaultValue={(z.minOrderCents / 100).toFixed(2)} className="field" /></div>
+              <div><label className="label" htmlFor={`fo-${z.id}`}>{t.freeOver}</label><input id={`fo-${z.id}`} name="freeOver" type="number" min={0} step="0.01" defaultValue={z.freeOverCents == null ? "" : (z.freeOverCents / 100).toFixed(2)} className="field" /></div>
               <label className="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="active" defaultChecked={z.active} className="size-5" /> {t.active}</label>
               <button className="btn">{t.save}</button>
             </form>

@@ -22,7 +22,7 @@ export default async function MenuAdmin({ params }: PageProps<"/[lang]/admin/men
           <form action={saveItem.bind(null, lang)} className="grid items-end gap-3 sm:grid-cols-[1fr_110px_1fr_auto_auto]">
             <input type="hidden" name="id" value={i.id} />
             <div><p className="label">{t.dish}</p><p className="py-2 font-bold">{pick(i, "name", lang)} <span className="text-sm font-normal text-muted">({pick(i.category, "name", lang)})</span></p></div>
-            <div><label className="label" htmlFor={`pr-${i.id}`}>{t.price}</label><input id={`pr-${i.id}`} name="price" type="number" min={0} step="0.05" defaultValue={(i.priceCents / 100).toFixed(2)} className="field" /></div>
+            <div><label className="label" htmlFor={`pr-${i.id}`}>{t.price}</label><input id={`pr-${i.id}`} name="price" type="number" min={0} step="0.01" defaultValue={(i.priceCents / 100).toFixed(2)} className="field" /></div>
             <div><label className="label" htmlFor={`al-${i.id}`}>{t.allergens}</label><input id={`al-${i.id}`} name="allergens" defaultValue={i.allergens.join(", ")} className="field" /></div>
             <label className="flex min-h-[44px] items-center gap-2"><input type="checkbox" name="available" defaultChecked={i.available} className="size-5" /> {t.available}</label>
             <button className="btn">{t.save}</button>
