@@ -28,9 +28,9 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-white focus:p-3">
           Skip to content
         </a>
-        <div className="bg-charcoal text-[#fbf6ee] text-center text-sm px-4 py-2" role="note">
+        <aside aria-label="Demo notice" className="bg-charcoal text-[#fbf6ee] text-center text-sm px-4 py-2">
           {dict.demoBanner}
-        </div>
+        </aside>
         <Header lang={lang} dict={dict} />
         <main id="main" className="flex-1">
           {children}
